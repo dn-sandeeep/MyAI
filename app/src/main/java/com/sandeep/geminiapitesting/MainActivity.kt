@@ -1,103 +1,55 @@
 package com.sandeep.geminiapitesting
 
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.core.view.WindowCompat
 import com.sandeep.geminiapitesting.ui.theme.GeminiAPITestingTheme
-import kotlinx.coroutines.launch
+//import dev.jeziellago.compose.markdown.Markdown
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            GeminiAPITestingTheme {
+            GeminiAPITestingTheme() {
                 MainScreen()
 
             }
         }
     }
 }
-@Composable
-fun MainScreen(apiService: ApiService = viewModel()) {
 
-    val response by apiService.responseText.collectAsState(initial = "")
-
-    var inputText by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(30.dp)
-            .background(MaterialTheme.colorScheme.background)
-
-    ) {
-        item {
-            ModelSpinner(apiService)
-        }
-        item {
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(15.dp),
-                value = inputText,
-                onValueChange = { text: String ->
-                    inputText = text
-                },
-                label = { Text("Input Text") }
-            )
-        }
-
-        item {
-            Column(
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Button(
-                    onClick = {
-                        scope.launch {
-                            apiService.postRequest(inputText)
-                        }
-                    },
-                    modifier = Modifier.padding(top = 16.dp)
-
-                ) {
-                    Text(text = "Search")
-                }
-            }
-        }
-        item {
-
-            Text(text = response)
-        }
-    }
-}
 
 @Composable
 fun ModelSpinner(apiService: ApiService) {
@@ -110,10 +62,21 @@ fun ModelSpinner(apiService: ApiService) {
     apiService.selectedModel = selectedModel
 
     Column {
-        Button(onClick = { expanded = true }) {
+        Button(
+            onClick = { expanded = true },
+            modifier = Modifier
+                .height(37.dp)
+                .padding(top = 2.dp)
+
+        ) {
             Text(selectedModel)
         }
         DropdownMenu(
+            modifier = Modifier
+                .background(
+                    color = Color(0xFF912af7),
+
+                    ),
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
@@ -130,5 +93,76 @@ fun ModelSpinner(apiService: ApiService) {
         }
     }
 }
+@Composable
+fun ChatBubble(message: ChatMessage) {
+    val horizontalAlignment = if (message.isUser) Alignment.End else Alignment.Start
+
+    val userPurple = Color.Transparent
+    val aiGray = Color.Transparent//.copy(alpha = 0.5f)
+    val bubbleColor = if (message.isUser) userPurple else aiGray
+
+    val textColor = if (message.isUser) Color.White else Color.White
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalAlignment = horizontalAlignment // Alignment
+    ) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .fillMaxWidth(if (message.isUser) 0.5f else 1f)
+                .padding(horizontal = if (message.isUser) 0.dp else 15.dp)
+                .background(bubbleColor, RoundedCornerShape(8.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+
+        ){
+            if (message.isUser){
+                Text(
+                    text = message.text,
+                    color = textColor,
+                    modifier = Modifier
+                        .fillMaxWidth(if (message.isUser) 0.5f else 1f)
+                        .background(bubbleColor, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+
+            }  else{
+//                Markdown(
+//                    content = message.text,
+//                    colors = MaterialTheme.colorScheme.copy(onSurface = aiGray),
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                )
+
+            }
+    }
 
 
+    }
+}
+
+@Composable
+fun ThinkingLoader() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        contentAlignment = Alignment.CenterStart // बाईं ओर अलाइन करें
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(24.dp),
+                strokeWidth = 3.dp,
+                color = Color(0xFF912af7) // TinySearchBar का रंग
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Thinking.........",
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.Gray
+            )
+        }
+    }
+}

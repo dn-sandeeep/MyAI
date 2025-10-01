@@ -1,5 +1,6 @@
 package com.sandeep.geminiapitesting
 
+import android.provider.SyncStateContract.Helpers.update
 import androidx.annotation.OptIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,8 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
@@ -43,13 +46,23 @@ class ApiService : ViewModel() {
             )
         }
     }
-
-    private val _responseText = MutableStateFlow("")
-    var responseText: StateFlow<String> = _responseText
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading
+//    private val _responseText = MutableStateFlow("")
+//    var responseText: StateFlow<String> = _responseText
+    private val _chatHistory = MutableStateFlow<List<ChatMessage>>(emptyList())
+    val chatHistory: StateFlow<List<ChatMessage>> = _chatHistory.asStateFlow()
 
     @OptIn(UnstableApi::class)
     fun postRequest(query: String) {
         viewModelScope.launch {
+            if (query.isBlank()) return@launch
+
+            val userMessage = ChatMessage(text = query, isUser = true)
+            _chatHistory.update{ it + userMessage }
+
+            _isLoading.value = true
+            try {
                 val url =
                     "https://generativelanguage.googleapis.com/v1beta/models/$selectedModel:generateContent?key=$API_KEY"
 
@@ -73,7 +86,24 @@ class ApiService : ViewModel() {
                             )
                         )
                     }
-                _responseText.value = response.body<abc>().candidates.first().content.parts.first().text
+
+                val aiResponseText = response.body<abc>().candidates?.first()?.content?.parts?.first()?.text ?: "Error: Could not parse response."
+                val aiMessage = ChatMessage(text = aiResponseText, isUser = false)
+
+                _chatHistory.update { it + aiMessage }
+
+//                _chatHistory.add(userMessage)
+//                _chatHistory.add(aiMessage)
+//                _responseText.value =
+//                    response.body<abc>().candidates?.first()?.content?.parts?.first()?.text ?: "Error: Could not parse response."
+            }catch (e: Exception){
+                val errorMessage = "Error: Failed to connect or receive a response. (${e.message})"
+                _chatHistory.update { it + ChatMessage(text = errorMessage, isUser = false) }
+                //_responseText.value = "Error: Failed to connect or receive a response. (${e.message})"
+            }finally {
+                _isLoading.value = false
+            }
+
         }
     }
 
