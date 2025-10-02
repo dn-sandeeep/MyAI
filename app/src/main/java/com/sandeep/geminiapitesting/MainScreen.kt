@@ -33,8 +33,6 @@ fun MainScreen(apiService: ApiService = viewModel()) {
     val chatHistory  by apiService.chatHistory.collectAsState(initial = emptyList())
     val isLoading by apiService.isLoading.collectAsState(initial = false)
     val listState = rememberLazyListState()
-
-
     var inputText by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val onSubmit ={
@@ -45,7 +43,8 @@ fun MainScreen(apiService: ApiService = viewModel()) {
     }
     LaunchedEffect(chatHistory.size){
         if (chatHistory.isNotEmpty()){
-            listState.animateScrollToItem(chatHistory.lastIndex)
+            val scrollIndex = if (isLoading) chatHistory.size else chatHistory.lastIndex
+            listState.animateScrollToItem(scrollIndex)
         }
     }
     Scaffold(

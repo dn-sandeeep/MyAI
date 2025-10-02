@@ -1,6 +1,5 @@
 package com.sandeep.geminiapitesting
 
-import android.provider.SyncStateContract.Helpers.update
 import androidx.annotation.OptIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,8 +47,6 @@ class ApiService : ViewModel() {
     }
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
-//    private val _responseText = MutableStateFlow("")
-//    var responseText: StateFlow<String> = _responseText
     private val _chatHistory = MutableStateFlow<List<ChatMessage>>(emptyList())
     val chatHistory: StateFlow<List<ChatMessage>> = _chatHistory.asStateFlow()
 
@@ -66,12 +63,9 @@ class ApiService : ViewModel() {
                 val url =
                     "https://generativelanguage.googleapis.com/v1beta/models/$selectedModel:generateContent?key=$API_KEY"
 
-
                 val response: HttpResponse =
                     client.post(url) {
-                        // Set the content type to application/json
                         contentType(ContentType.Application.Json)
-                        // Set the request body using our data classes
                         setBody(
                             RequestBody(
                                 contents = listOf(
@@ -92,10 +86,6 @@ class ApiService : ViewModel() {
 
                 _chatHistory.update { it + aiMessage }
 
-//                _chatHistory.add(userMessage)
-//                _chatHistory.add(aiMessage)
-//                _responseText.value =
-//                    response.body<abc>().candidates?.first()?.content?.parts?.first()?.text ?: "Error: Could not parse response."
             }catch (e: Exception){
                 val errorMessage = "Error: Failed to connect or receive a response. (${e.message})"
                 _chatHistory.update { it + ChatMessage(text = errorMessage, isUser = false) }

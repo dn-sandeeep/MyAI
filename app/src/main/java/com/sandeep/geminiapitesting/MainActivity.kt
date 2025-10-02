@@ -22,6 +22,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import com.sandeep.geminiapitesting.ui.theme.GeminiAPITestingTheme
-//import dev.jeziellago.compose.markdown.Markdown
+import dev.jeziellago.compose.markdowntext.MarkdownText
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,6 +94,7 @@ fun ModelSpinner(apiService: ApiService) {
         }
     }
 }
+
 @Composable
 fun ChatBubble(message: ChatMessage) {
     val horizontalAlignment = if (message.isUser) Alignment.End else Alignment.Start
@@ -111,35 +113,32 @@ fun ChatBubble(message: ChatMessage) {
     ) {
         Box(
             modifier = Modifier
-                .size(10.dp)
-                .fillMaxWidth(if (message.isUser) 0.5f else 1f)
+                .fillMaxWidth()
                 .padding(horizontal = if (message.isUser) 0.dp else 15.dp)
-                .background(bubbleColor, RoundedCornerShape(8.dp))
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            contentAlignment = if (message.isUser) Alignment.TopEnd else Alignment.TopStart
 
-        ){
-            if (message.isUser){
+        ) {
+            if (message.isUser) {
                 Text(
                     text = message.text,
                     color = textColor,
                     modifier = Modifier
-                        .fillMaxWidth(if (message.isUser) 0.5f else 1f)
-                        .background(bubbleColor, RoundedCornerShape(8.dp))
+                        .fillMaxWidth(if (message.isUser) 0.7f else 1f)
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
 
-            }  else{
-//                Markdown(
-//                    content = message.text,
-//                    colors = MaterialTheme.colorScheme.copy(onSurface = aiGray),
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                )
+            } else {
+
+                MarkdownText(
+                    markdown = message.text,
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    color = textColor
+                )
 
             }
-    }
-
-
+        }
     }
 }
 
@@ -149,13 +148,13 @@ fun ThinkingLoader() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 16.dp),
-        contentAlignment = Alignment.CenterStart // बाईं ओर अलाइन करें
+        contentAlignment = Alignment.CenterStart
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
                 strokeWidth = 3.dp,
-                color = Color(0xFF912af7) // TinySearchBar का रंग
+                color = Color(0xFF912af7)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(

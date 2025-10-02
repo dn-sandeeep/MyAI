@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    kotlin("plugin.serialization") version "1.9.22"
+    kotlin("plugin.serialization") version "2.0.21"
 }
 
 android {
@@ -57,8 +57,13 @@ val ktor_version = "3.2.3"
 val logback_version = "1.5.6"
 
 dependencies {
+    implementation(platform("androidx.compose:compose-bom:2025.04.01")) // नवीनतम version यहाँ डालें
+
+    // अब, बाकी Compose dependencies के लिए कोई version number न दें:
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
     //Markdown
-    implementation("com.github.jeziellago:compose-markdown:0.3.2")
+    implementation("io.github.jeziellago:compose-markdown:0.4.0")
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
