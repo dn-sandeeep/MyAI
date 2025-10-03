@@ -57,7 +57,7 @@ val ktor_version = "3.2.3"
 val logback_version = "1.5.6"
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2025.04.01")) // नवीनतम version यहाँ डालें
+    implementation(platform("androidx.compose:compose-bom:2025.04.01"))
 
     // अब, बाकी Compose dependencies के लिए कोई version number न दें:
     implementation("androidx.compose.ui:ui")

@@ -62,7 +62,7 @@ fun TinySearchBar(
 
                 textStyle = TextStyle(
                     color = Color.White,
-                    fontSize = 14.sp
+                    fontSize = 18.sp
                 ),
                 singleLine = true,
 

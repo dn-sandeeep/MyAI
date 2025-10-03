@@ -31,7 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.sandeep.geminiapitesting.ui.theme.GeminiAPITestingTheme
 import dev.jeziellago.compose.markdowntext.MarkdownText
@@ -100,16 +102,17 @@ fun ChatBubble(message: ChatMessage) {
     val horizontalAlignment = if (message.isUser) Alignment.End else Alignment.Start
 
     val userPurple = Color.Transparent
-    val aiGray = Color.Transparent//.copy(alpha = 0.5f)
+    val aiGray = Color.Transparent
     val bubbleColor = if (message.isUser) userPurple else aiGray
 
     val textColor = if (message.isUser) Color.White else Color.White
+    val aiResponseTextSize = 18.sp
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        horizontalAlignment = horizontalAlignment // Alignment
+        horizontalAlignment = horizontalAlignment
     ) {
         Box(
             modifier = Modifier
@@ -132,6 +135,10 @@ fun ChatBubble(message: ChatMessage) {
 
                 MarkdownText(
                     markdown = message.text,
+                    style = TextStyle(
+                        fontSize = aiResponseTextSize,
+                        color = Color.White // सुनिश्चित करें कि color white ही रहे
+                    ),
                     modifier = Modifier
                         .fillMaxWidth(),
                     color = textColor
